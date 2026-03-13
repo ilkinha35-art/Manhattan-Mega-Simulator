@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Manhattan Mega Simulator</title>
+
+<link href="https://unpkg.com/maplibre-gl@3.6.0/dist/maplibre-gl.css" rel="stylesheet"/>
+<script src="https://unpkg.com/maplibre-gl@3.6.0/dist/maplibre-gl.js"></script>
+
+<style>
+body{margin:0;background:#000;color:white;font-family:Arial}
+#map{position:absolute;top:0;bottom:0;width:100%}
+
+#hud{
+position:absolute;
+top:10px;
+left:10px;
+background:#000a;
+padding:10px;
+border-radius:10px;
+}
+
+#weather{
+position:absolute;
+top:0;
+left:0;
+width:100%;
+height:100%;
+pointer-events:none;
+}
+</style>
+</head>
+
+<body>
+
+<div id="map"></div>
+<canvas id="weather"></canvas>
+
+<div id="hud">
+<h3>Manhattan Simulator</h3>
+🚕 Táxis: 1000<br>
+🚶 Pedestres: 300<br>
+🚦 Semáforos ativos
+</div>
+
+<script>
+
+const map = new maplibregl.Map({
+container:'map',
+style:'https://demotiles.maplibre.org/style.json',
+center:[-73.9855,40.758],
+zoom:14,
+pitch:65,
+bearing:-20
+})
+
+map.on('load',()=>{
+
+map.addLayer({
+id:'3d-buildings',
+source:'openmaptiles',
+'source-layer':'building',
+type:'fill-extrusion',
+minzoom:15,
+paint:{
+'fill-extrusion-color':'#888',
+'fill-extrusion-height':['get','height'],
+'fill-extrusion-opacity':0.8
+}
+})
+
+})
+
+function spawnTaxi(){
+
+let marker = new maplibregl.Marker({color:"yellow"})
+.setLngLat([-73.9855,40.758])
+.addTo(map)
+
+let x=-73.9855
+let y=40.758
+
+setInterval(()=>{
+
+x += (Math.random()-0.5)*0.0015
+y += (Math.random()-0.5)*0.0015
+
+marker.setLngLat([x,y])
+
+},1200)
+
+}
+
+for(let i=0;i<200;i++) spawnTaxi()
+
+function spawnPedestrian(){
+
+let marker = new maplibregl.Marker({color:"white"})
+.setLngLat([-73.99 + Math.random()*0.03,40.75 + Math.random()*0.03])
+.addTo(map)
+
+setInterval(()=>{
+
+let lng=-73.99 + Math.random()*0.03
+let lat=40.75 + Math.random()*0.03
+
+marker.setLngLat([lng,lat])
+
+},2500)
+
+}
+
+for(let i=0;i<100;i++) spawnPedestrian()
+
+function spawnTrafficLight(){
+
+let marker = new maplibregl.Marker({color:"red"})
+.setLngLat([
+-73.99 + Math.random()*0.03,
+40.75 + Math.random()*0.03
+])
+.addTo(map)
+
+}
+
+for(let i=0;i<80;i++) spawnTrafficLight()
+
+/* clima simples */
+
+const canvas = document.getElementById("weather")
+const ctx = canvas.getContext("2d")
+
+canvas.width=window.innerWidth
+canvas.height=window.innerHeight
+
+let rain=[]
+
+for(let i=0;i<200;i++){
+
+rain.push({
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height,
+speed:4+Math.random()*4
+})
+
+}
+
+function animateWeather(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height)
+
+ctx.fillStyle="rgba(150,150,255,0.5)"
+
+rain.forEach(r=>{
+
+ctx.fillRect(r.x,r.y,2,10)
+r.y+=r.speed
+
+if(r.y>canvas.height){
+r.y=0
+}
+
+})
+
+requestAnimationFrame(animateWeather)
+
+}
+
+animateWeather()
+
+</script>
+
+</body>
+</html>
